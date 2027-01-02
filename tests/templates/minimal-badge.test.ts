@@ -67,5 +67,45 @@ describe('product-minimal-badge', () => {
     );
     expect(html).toContain('v2.0');
     expect(html).toContain('stable');
+    expect(html).not.toContain('…');
+  });
+
+  it('caps a really long Version at 40 characters so it stays next to the Status pill', () => {
+    const root = render({ version: 'V'.repeat(100) });
+    const row = badgesRow(root);
+    const rowChildren = row.props.children as SatoriElement[];
+
+    expect(row.props.style).toMatchObject({
+      display: 'flex',
+      alignItems: 'center',
+      gap: '12px',
+    });
+    expect(row.props.style.flexWrap).not.toBe('wrap');
+    expect(rowChildren).toHaveLength(2);
+    expect(textContent(rowChildren[0])).toEqual([`${'V'.repeat(39)}…`]);
+    expect(textContent(rowChildren[0])[0]).toHaveLength(40);
+    expect(textContent(rowChildren[0])[0]).not.toContain('\n');
+    expect(textContent(rowChildren[1])).toContain('stable');
+  });
+
+  it('caps a really long Site Name at 60 characters on one line', () => {
+    const root = render({ siteName: 'S'.repeat(100) });
+    const children = root.props.children as SatoriElement[];
+    const siteName = children[children.length - 1];
+
+    expect(siteName.type).toBe('span');
+    expect(textContent(siteName)).toEqual([`${'S'.repeat(59)}…`]);
+    expect(textContent(siteName)[0]).toHaveLength(60);
+    expect(textContent(siteName)[0]).not.toContain('\n');
+  });
+
+  it('keeps a 40-character Version and a 60-character Site Name in full', () => {
+    const version = 'V'.repeat(40);
+    const siteName = 'S'.repeat(60);
+    const root = render({ version, siteName });
+
+    expect(textContent(root)).toContain(version);
+    expect(textContent(root)).toContain(siteName);
+    expect(renderHtml({ version, siteName })).not.toContain('…');
   });
 });
